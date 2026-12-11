@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
+from ipaddress import ip_address
 from pathlib import Path
 
 
@@ -23,11 +24,20 @@ def parse_line(line: str) -> FirewallEvent:
     if len(parts) != 6:
         raise ValueError(f"expected 6 fields, got {len(parts)}")
     timestamp, source_ip, destination_ip, destination_port, protocol, action = parts
+    parsed_time = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    if parsed_time.tzinfo is None:
+        # Naive and aware timestamps cannot be compared; treat naive ones as UTC.
+        parsed_time = parsed_time.replace(tzinfo=timezone.utc)
+    ip_address(source_ip)
+    ip_address(destination_ip)
+    port = int(destination_port)
+    if not 0 <= port <= 65535:
+        raise ValueError(f"port out of range: {port}")
     return FirewallEvent(
-        timestamp=datetime.fromisoformat(timestamp.replace("Z", "+00:00")),
+        timestamp=parsed_time,
         source_ip=source_ip,
         destination_ip=destination_ip,
-        destination_port=int(destination_port),
+        destination_port=port,
         protocol=protocol.upper(),
         action=action.upper(),
     )

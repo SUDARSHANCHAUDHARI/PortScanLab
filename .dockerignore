@@ -7,3 +7,6 @@ reports/*.md
 .env
 .env.*
 !.env.example
+.claude/
+.codex/
+repoguard-results/

@@ -130,7 +130,8 @@ def main() -> None:
     findings = detect_scans(events)
     summary = build_summary(events, findings)
     source_risk = build_source_risk(events, findings)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
+    for out_path in (args.out, args.json_out, args.events_out, args.summary_out, args.source_risk_out, args.triage_out):
+        out_path.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(build_timeline(events, findings), encoding="utf-8")
     args.json_out.write_text(json.dumps([asdict(finding) for finding in findings], indent=2) + "\n", encoding="utf-8")
     args.events_out.write_text(json.dumps([event_to_dict(event) for event in events], indent=2) + "\n", encoding="utf-8")
