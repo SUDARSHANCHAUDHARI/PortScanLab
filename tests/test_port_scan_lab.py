@@ -53,6 +53,26 @@ class PortScanLabTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "bad.log:1"):
                 parse_log(path)
 
+    def test_parser_mixes_naive_and_utc_timestamps(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            naive = Path(tmp) / "naive.log"
+            naive.write_text("2026-05-18T10:00:00,10.0.0.10,10.0.0.20,443,tcp,allow\n", encoding="utf-8")
+            utc = Path(tmp) / "utc.log"
+            utc.write_text("2026-05-18T10:00:01Z,10.0.0.10,10.0.0.20,22,tcp,allow\n", encoding="utf-8")
+
+            self.assertEqual(2, len(parse_logs([naive, utc])))
+
+    def test_parser_rejects_bad_ip_and_port(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for line in (
+                "2026-05-18T10:00:00Z,<b>x</b>,10.0.0.20,443,tcp,allow\n",
+                "2026-05-18T10:00:00Z,10.0.0.10,10.0.0.20,70000,tcp,allow\n",
+            ):
+                path = Path(tmp) / "bad.log"
+                path.write_text(line, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "bad.log:1"):
+                    parse_log(path)
+
 
 if __name__ == "__main__":
     unittest.main()
