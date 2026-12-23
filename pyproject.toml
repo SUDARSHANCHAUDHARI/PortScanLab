@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "portscanlab"
-version = "1.0.0"
+version = "1.0.2"
 description = "Detection lab for identifying Nmap-like recon activity from firewall logs"
 readme = "README.md"
 license = { file = "LICENSE" }
