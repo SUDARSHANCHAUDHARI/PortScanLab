@@ -68,7 +68,7 @@ python3 main.py --help
 Analyze the included sample firewall logs:
 
 ```bash
-python3 main.py --out reports/report.md
+python3 main.py data/nmap-scan.log data/normal-traffic.log --out reports/report.md
 ```
 
 Generated outputs in `reports/`:
